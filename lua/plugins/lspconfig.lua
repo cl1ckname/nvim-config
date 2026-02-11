@@ -1,4 +1,4 @@
-local lsp = require("lspconfig")
+-- Neovim 0.11+ native LSP configuration (pure native API, no lspconfig)
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 capabilities.textDocument.completion.completionItem.snippetSupport = true
 
@@ -13,7 +13,7 @@ local on_attach = function(client, bufnr)
 	buf_set_keymap("n", "gd", "<Cmd>Glance definitions<CR>", opts)
 	buf_set_keymap("n", "ga", "<Cmd>lua vim.lsp.buf.code_action()<CR>", opts)
 	buf_set_keymap("n", "<space>rr", "<Cmd>lua vim.lsp.buf.rename()<CR>", opts)
-	buf_set_keymap("n", "K", "<Cmd>lua vim.lsp.buf.hover()<CR>", opts)
+	buf_set_keymap("n", "K", vim.lsp.buf.hover, opts)
 	buf_set_keymap("n", "gi", "<cmd>Glance implementations<CR>", opts)
 	buf_set_keymap("n", "<C-k>", "<cmd>lua vim.lsp.buf.signature_help()<CR>", opts)
 	buf_set_keymap("n", "<space>wa", "<cmd>lua vim.lsp.buf.add_workspace_folder()<CR>", opts)
@@ -23,8 +23,8 @@ local on_attach = function(client, bufnr)
 	buf_set_keymap("n", "<space>rn", "<cmd>lua vim.lsp.buf.rename()<CR>", opts)
 	buf_set_keymap("n", "gr", "<cmd>Glance references<CR>", opts)
 	buf_set_keymap("n", "<space>e", "<cmd>lua vim.diagnostic.open_float()<CR>", opts)
-	buf_set_keymap("n", "[d", "<cmd>lua vim.diagnostic.goto_prev()<CR>", opts)
-	buf_set_keymap("n", "]d", "<cmd>lua vim.diagnostic.goto_next()<CR>", opts)
+	buf_set_keymap("n", "[k", "<cmd>lua vim.diagnostic.goto_prev()<CR>", opts)
+	buf_set_keymap("n", "]k", "<cmd>lua vim.diagnostic.goto_next()<CR>", opts)
 	buf_set_keymap("n", "<space>q", "<cmd>lua vim.diagnostic.setloclist()<CR>", opts)
 	buf_set_keymap("n", "<leader>ca", "<cmd>lua vim.lsp.buf.code_action()<CR>", opts)
 	buf_set_keymap("i", "<leader>ca", "<cmd>lua vim.lsp.buf.code_action()<CR>", opts)
@@ -34,13 +34,21 @@ local on_attach = function(client, bufnr)
 	-- buf_set_keymap("n", "ff", "<cmd>lua vim.lsp.buf.range_formatting()<CR>", opts)
 end
 
-lsp.yamlls.setup({
+-- Global LSP configuration
+vim.lsp.config("*", {
+	on_attach = on_attach,
+	capabilities = capabilities,
+})
+
+-- yamlls
+vim.lsp.config("yamlls", {
+	cmd = { "yaml-language-server", "--stdio" },
 	filetypes = { "yaml", "yaml.docker-compose", "yaml.gitlab", "yml" },
+	root_markers = { ".git" },
 	on_attach = function(client, bufnr)
 		client.server_capabilities.documentFormattingProvider = true
 		on_attach(client, bufnr)
 	end,
-	capabilities = capabilities,
 	settings = {
 		yaml = {
 			format = {
@@ -53,12 +61,18 @@ lsp.yamlls.setup({
 	},
 })
 
-lsp.buf_ls.setup({})
+-- buf_ls
+vim.lsp.config("buf_ls", {
+	cmd = { "buf-language-server" },
+	filetypes = { "proto" },
+	root_markers = { "buf.yaml", "buf.work.yaml", ".git" },
+})
 
-lsp.gopls.setup({
+-- gopls
+vim.lsp.config("gopls", {
 	cmd = { "gopls" },
-	capabilities = capabilities,
-	-- for postfix snippets and analyzers
+	filetypes = { "go", "gomod", "gosum", "gotmpl" },
+	root_markers = { "go.mod", "go.work", ".git" },
 	settings = {
 		gopls = {
 			experimentalPostfixCompletions = true,
@@ -93,12 +107,13 @@ lsp.gopls.setup({
 			-- usePlaceholders = true,
 		},
 	},
-	on_attach = on_attach,
 })
---
--- lsp.golangci_lint_ls.setup{}
 
-lsp.lua_ls.setup({
+-- lua_ls
+vim.lsp.config("lua_ls", {
+	cmd = { "lua-language-server" },
+	filetypes = { "lua" },
+	root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
 	on_init = function(client)
 		if client.workspace_folders then
 			local path = client.workspace_folders[1].name
@@ -133,46 +148,44 @@ lsp.lua_ls.setup({
 	settings = {
 		Lua = {},
 	},
+})
+
+-- sqlls
+vim.lsp.config("sqlls", {
+	cmd = { "sql-language-server", "up", "--method", "stdio" },
+	filetypes = { "sql" },
+	root_markers = { ".git" },
+})
+
+-- solidity_ls_nomicfoundation
+vim.lsp.config("solidity_ls_nomicfoundation", {
+	cmd = { "solidity-ls", "--stdio" },
+	filetypes = { "solidity" },
+	root_markers = { ".git" },
+})
+
+-- tsserver
+vim.lsp.config("tsserver", {
+	cmd = { "typescript-language-server", "--stdio" },
+	filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
+	root_markers = { "package.json", "tsconfig.json", "jsconfig.json", ".git" },
 	on_attach = on_attach,
+	-- on_attach = function(client, bufnr)
+	-- 	vim.api.nvim_create_autocmd("FileType", {
+	-- 		pattern = { "html", "javascript", "typescript", "jsx", "tsx" },
+	-- 		callback = function()
+	-- 			require("nvim-ts-autotag").setup()
+	-- 		end,
+	-- 	})
+	-- 	on_attach(client, bufnr)
+	-- end,
 })
 
-lsp.sqlls.setup({})
-lsp.solidity_ls_nomicfoundation.setup({})
-lsp.ts_ls.setup({
-	on_attach = function(client, bufnr)
-		vim.api.nvim_create_autocmd("FileType", {
-			pattern = { "html", "javascript", "typescript", "jsx", "tsx" },
-			callback = function()
-				require("nvim-ts-autotag").setup()
-			end,
-		})
-		on_attach(client, bufnr)
-	end,
-	capabilities = capabilities,
-})
-
--- lsp.nil_ls.setup({
--- 	-- Optional: Custom settings for nil
--- 	settings = {
--- 		["nil"] = {
--- 			formatting = {
--- 				command = { "nixpkgs-fmt" }, -- Optional: Auto-format with nixpkgs-fmt
--- 			},
--- 		},
--- 	},
--- 	on_attach = function(client, bufnr)
--- 		-- Enable formatting on save
--- 		vim.api.nvim_create_autocmd("BufWritePre", {
--- 			buffer = bufnr,
--- 			callback = function()
--- 				vim.lsp.buf.format({ async = false }) -- Blocking format (sync)
--- 			end,
--- 		})
--- 		on_attach(client, bufnr)
--- 	end,
--- })
-
-lsp.rust_analyzer.setup({
+-- rust_analyzer
+vim.lsp.config("rust_analyzer", {
+	cmd = { "rust-analyzer" },
+	filetypes = { "rust" },
+	root_markers = { "Cargo.toml", ".git" },
 	on_attach = function(client, bufnr)
 		-- Keymaps for Rust
 		vim.keymap.set("n", "<leader>cb", ":!bacon check<CR>", { buffer = true, desc = "Bacon check" })
@@ -193,27 +206,58 @@ lsp.rust_analyzer.setup({
 	},
 })
 
-lsp.clangd.setup({
-	capabilities = capabilities,
-	on_attach = on_attach,
+-- clangd
+vim.lsp.config("clangd", {
 	filetypes = { "h", "c", "cpp", "cc", "objc", "objcpp" },
 	cmd = { "clangd", "--background-index" },
 	single_file_support = true,
-	root_dir = lsp.util.root_pattern(
+	root_markers = {
 		".clangd",
 		".clang-tidy",
 		".clang-format",
 		"compile_commands.json",
 		"compile_flags.txt",
 		"configure.ac",
-		".git"
-	),
+		".git",
+	},
 })
 
-lsp.pyright.setup({
-	on_attach = on_attach,
+-- pyright
+vim.lsp.config("pyright", {
+	cmd = { "pyright-langserver", "--stdio" },
+	filetypes = { "python" },
+	root_markers = { "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", ".git" },
 })
 
-lsp.dockerls.setup({
-	on_attach = on_attach,
+-- dockerls
+vim.lsp.config("dockerls", {
+	cmd = { "docker-langserver", "--stdio" },
+	filetypes = { "dockerfile" },
+	root_markers = { ".git" },
+})
+
+vim.lsp.config("html", {
+	cmd = { "vscode-html-language-server", "--stdio" },
+	filetypes = { "html" },
+	init_options = {
+		provideFormatter = true,
+		embeddedLanguages = { css = true, javascript = true },
+		configurationSection = { "html", "css", "javascript" },
+	},
+})
+
+-- Enable all LSP servers
+vim.lsp.enable({
+	"yamlls",
+	"buf_ls",
+	"gopls",
+	"lua_ls",
+	"sqlls",
+	"solidity_ls_nomicfoundation",
+	-- "tsserver",
+	"rust_analyzer",
+	"clangd",
+	"pyright",
+	"dockerls",
+	"html",
 })
