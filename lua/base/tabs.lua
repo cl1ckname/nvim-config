@@ -7,4 +7,4 @@ opt.shiftwidth = 4
 opt.tabstop = 4
 
 -- Подстраивать новые строки под предыдущий отступ
-opt.smartindent = true
+opt.autoindent = true

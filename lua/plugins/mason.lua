@@ -11,7 +11,6 @@ require("mason-lspconfig").setup({
 		"lua_ls",
 		"sqlls",
 		"solidity_ls_nomicfoundation",
-		"tsserver",
 		-- "nil_ls",
 		"rust_analyzer",
 		"clangd",
