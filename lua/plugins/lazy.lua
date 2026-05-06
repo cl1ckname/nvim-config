@@ -46,18 +46,18 @@ require("lazy").setup({
 	},
 	{
 		"nvim-treesitter/nvim-treesitter",
-		build = function()
-			require("nvim-treesitter.install").update({ with_sync = true })
-		end,
+		branch = "main",
+		build = ":TSUpdate",
 		config = function()
 			require("plugins/treesitter")
 		end,
 	},
 	{
-		"nvimtools/none-ls.nvim",
-		dependencies = { "nvimtools/none-ls-extras.nvim" },
+		"stevearc/conform.nvim",
+		event = { "BufWritePre" },
+		cmd = { "ConformInfo" },
 		config = function()
-			require("plugins/none")
+			require("plugins/conform")
 		end,
 	},
 
@@ -139,6 +139,7 @@ require("lazy").setup({
 	},
 	{
 		"nvim-treesitter/nvim-treesitter-textobjects",
+		branch = "main",
 		config = function()
 			require("plugins/treesitter-objects")
 		end,
@@ -201,7 +202,7 @@ require("lazy").setup({
 			require("plugins/indent")
 		end,
 	},
-	{ "nvim-telescope/telescope.nvim", version = "0.1.8" },
+	{ "nvim-telescope/telescope.nvim" },
 	{
 		"lewis6991/gitsigns.nvim",
 		config = function()
@@ -214,7 +215,7 @@ require("lazy").setup({
 			require("plugins/glance")
 		end,
 	},
-	{ "jdhao/better-escape.vim", event = "InsertEnter" },
+	{ "jdhao/better-escape.vim",       event = "InsertEnter" },
 	{
 		"nvimdev/dashboard-nvim",
 		event = "VimEnter",
@@ -237,10 +238,4 @@ require("lazy").setup({
 		end,
 	},
 	{ "windwp/nvim-ts-autotag" },
-	{
-		"MunifTanjim/prettier.nvim",
-		config = function()
-			require("plugins/prettier")
-		end,
-	},
 })
