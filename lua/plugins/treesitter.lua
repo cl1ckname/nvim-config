@@ -9,6 +9,7 @@ require("nvim-treesitter").install({
 	"go",
 	"gomod",
 	"gosum",
+	"gotmpl",
 	"javascript",
 	"toml",
 	"json",
@@ -17,10 +18,15 @@ require("nvim-treesitter").install({
 	"rust",
 	"css",
 	"html",
+	"solidity",
 })
 
 -- Register go parser for gof filetype
 require("vim.treesitter.language").register("go", "gof")
+
+-- Register gotmpl parser for go.nvim's go template filetypes
+require("vim.treesitter.language").register("gotmpl", "gotexttmpl")
+require("vim.treesitter.language").register("gotmpl", "gohtmltmpl")
 
 -- Enable treesitter highlighting for all filetypes where a parser exists
 vim.api.nvim_create_autocmd("FileType", {

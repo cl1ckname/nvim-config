@@ -14,6 +14,7 @@ require("conform").setup({
 		graphql = { "prettier" },
 		scss = { "prettier" },
 		less = { "prettier" },
+		sql = { "sqlfluff" },
 	},
 	format_on_save = {
 		timeout_ms = 500,

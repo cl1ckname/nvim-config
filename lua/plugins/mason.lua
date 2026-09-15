@@ -18,6 +18,7 @@ require("mason-lspconfig").setup({
 		"dockerls",
 	},
 	automatic_installation = false,
+	automatic_enable = false,
 })
 
 -- Ensure formatters/linters and other tools are installed
@@ -32,6 +33,8 @@ require("mason-tool-installer").setup({
 		"impl",
 		-- Web
 		"prettier",
+		-- SQL
+		"sqlfluff",
 		-- Nix
 		-- "nixpkgs-fmt",
 	},

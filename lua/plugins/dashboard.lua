@@ -61,6 +61,9 @@ local header3 = {
 -- 	[[                                 ░                    ]]
 -- }
 require("dashboard").setup({
+	hide = {
+		tabline = false,
+	},
 	config = {
 		packages = { enable = false },
 		header = header3,

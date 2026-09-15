@@ -2,15 +2,27 @@
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 capabilities.textDocument.completion.completionItem.snippetSupport = true
 
+local function pick(name)
+	return function()
+		require("telescope.builtin")[name]({ jump_to_single_result = false })
+	end
+end
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	callback = function(ev)
 		local opts = { noremap = true, silent = true, buffer = ev.buf }
 		vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
 		vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
-		vim.keymap.set("n", "gd", "<Cmd>Glance definitions<CR>", opts)
+		vim.keymap.set("n", "gd", pick("lsp_definitions"), opts)
 		vim.keymap.set("n", "ga", vim.lsp.buf.code_action, opts)
-		vim.keymap.set("n", "gi", "<cmd>Glance implementations<CR>", opts)
-		vim.keymap.set("n", "gr", "<cmd>Glance references<CR>", opts)
+		vim.keymap.set("n", "gi", pick("lsp_implementations"), opts)
+		vim.keymap.set("n", "gr", pick("lsp_references"), opts)
+		vim.keymap.set("n", "gP", function()
+			vim.lsp.buf.typehierarchy("supertypes")
+		end, opts)
+		vim.keymap.set("n", "gC", function()
+			vim.lsp.buf.typehierarchy("subtypes")
+		end, opts)
 		vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
 		vim.keymap.set("i", "<leader>ca", vim.lsp.buf.code_action, opts)
 		vim.keymap.set("n", "<space>rr", vim.lsp.buf.rename, opts)
@@ -18,15 +30,21 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		vim.keymap.set("n", "<C-k>", vim.lsp.buf.signature_help, opts)
 		vim.keymap.set("n", "<space>wa", vim.lsp.buf.add_workspace_folder, opts)
 		vim.keymap.set("n", "<space>wr", vim.lsp.buf.remove_workspace_folder, opts)
-		vim.keymap.set("n", "<space>wl", function() print(vim.inspect(vim.lsp.buf.list_workspace_folders())) end, opts)
+		vim.keymap.set("n", "<space>wl", function()
+			print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
+		end, opts)
 		vim.keymap.set("n", "<space>D", vim.lsp.buf.type_definition, opts)
 		vim.keymap.set("n", "<space>e", vim.diagnostic.open_float, opts)
 		vim.keymap.set("n", "<space>q", vim.diagnostic.setloclist, opts)
 		vim.keymap.set("n", "ff", function()
 			require("conform").format({ async = true, lsp_format = "fallback" })
 		end, opts)
-		vim.keymap.set("n", "[k", function() vim.diagnostic.jump({ count = -1 }) end, opts)
-		vim.keymap.set("n", "]k", function() vim.diagnostic.jump({ count = 1 }) end, opts)
+		vim.keymap.set("n", "[k", function()
+			vim.diagnostic.jump({ count = -1 })
+		end, opts)
+		vim.keymap.set("n", "]k", function()
+			vim.diagnostic.jump({ count = 1 })
+		end, opts)
 	end,
 })
 
@@ -62,10 +80,17 @@ vim.lsp.config("buf_ls", {
 	root_markers = { "buf.yaml", "buf.work.yaml", ".git" },
 })
 
+-- pfcgo (Pure Function Checker)
+vim.lsp.config("pfcgo", {
+	cmd = { "pfcgo-lsp" },
+	filetypes = { "go" },
+	root_markers = { "go.mod", "go.work", ".git" },
+})
+
 -- gopls
 vim.lsp.config("gopls", {
 	cmd = { "gopls" },
-	filetypes = { "go", "gomod", "gosum", "gotmpl" },
+	filetypes = { "go", "gomod", "gosum", "gotmpl", "gotexttmpl", "gohtmltmpl" },
 	root_markers = { "go.mod", "go.work", ".git" },
 	settings = {
 		gopls = {
@@ -98,6 +123,7 @@ vim.lsp.config("gopls", {
 				assignVariableTypes = true,
 			},
 			directoryFilters = { "-.git", "-.vscode", "-.idea", "-.vscode-test", "-node_modules" },
+			templateExtensions = { "tmpl", "gotmpl", "tpl", "gohtml", "gotext" },
 			-- usePlaceholders = true,
 		},
 	},
@@ -152,8 +178,13 @@ vim.lsp.config("sqlls", {
 })
 
 -- solidity_ls_nomicfoundation
+vim.filetype.add({ extension = { sol = "solidity" } })
+
+-- go templates (html/template, text/template)
+-- .tmpl/.gohtml/.gotext already map to gotexttmpl/gohtmltmpl via go.nvim's ftdetect
+vim.filetype.add({ extension = { gotmpl = "gotmpl", tpl = "gotmpl" } })
 vim.lsp.config("solidity_ls_nomicfoundation", {
-	cmd = { "solidity-ls", "--stdio" },
+	cmd = { "nomicfoundation-solidity-language-server", "--stdio" },
 	filetypes = { "solidity" },
 	root_markers = { ".git" },
 })
@@ -227,8 +258,10 @@ vim.lsp.config("clangd_esp32", {
 		"clangd",
 		"--background-index",
 		"--query-driver="
-			.. vim.fn.expand("~") .. "/.platformio/packages/toolchain-xtensa-esp32/bin/xtensa-esp32-elf-*,"
-			.. vim.fn.expand("~") .. "/.espressif/tools/xtensa-esp-elf/*/bin/xtensa-esp*-elf-*",
+			.. vim.fn.expand("~")
+			.. "/.platformio/packages/toolchain-xtensa-esp32/bin/xtensa-esp32-elf-*,"
+			.. vim.fn.expand("~")
+			.. "/.espressif/tools/xtensa-esp-elf/*/bin/xtensa-esp*-elf-*",
 	},
 	filetypes = { "h", "c", "cpp", "cc", "objc", "objcpp" },
 	root_markers = { "sdkconfig", "idf_component.yml", "platformio.ini" },
@@ -259,6 +292,13 @@ vim.lsp.config("html", {
 	},
 })
 
+-- idris2_lsp
+vim.lsp.config("idris2_lsp", {
+	cmd = { "idris2-lsp" },
+	filetypes = { "idris2" },
+	root_markers = { "*.ipkg", ".git" },
+})
+
 vim.cmd("cnoreabbrev rr lsp restart")
 vim.cmd("cnoreabbrev LspRestart lsp restart")
 
@@ -266,15 +306,17 @@ vim.cmd("cnoreabbrev LspRestart lsp restart")
 vim.lsp.enable({
 	"yamlls",
 	"buf_ls",
+	-- "pfcgo",
 	"gopls",
 	"lua_ls",
 	"sqlls",
 	"solidity_ls_nomicfoundation",
-	-- "tsserver",
+	"tsserver",
 	"rust_analyzer",
 	"clangd",
 	"clangd_esp32",
 	"pyright",
 	"dockerls",
 	"html",
+	"idris2_lsp",
 })
