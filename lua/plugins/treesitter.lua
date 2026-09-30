@@ -19,6 +19,7 @@ require("nvim-treesitter").install({
 	"css",
 	"html",
 	"solidity",
+	"c",
 })
 
 -- Register go parser for gof filetype

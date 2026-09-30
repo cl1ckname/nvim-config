@@ -135,6 +135,15 @@ require("lazy").setup({
 			require("plugins/neotree")
 		end,
 	},
+	{
+		"mikavilpas/yazi.nvim",
+		version = "*",
+		cmd = { "Yazi" },
+		dependencies = { "nvim-lua/plenary.nvim" },
+		config = function()
+			require("plugins/yazi")
+		end,
+	},
 
 	{
 		"chrisgrieser/nvim-various-textobjs",

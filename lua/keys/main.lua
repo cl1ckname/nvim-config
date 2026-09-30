@@ -16,7 +16,7 @@ local exitTerm = function()
 end
 vim.keymap.set("t", "<C-t>", exitTerm)
 -- nm('<C-t>', ':ToggleTerm direction=float<CR>')
-nm("gf", ":lua vim.lsp.buf.format()<CR>")
+nm("gf", ":lua require('conform').format({ lsp_format = 'fallback' })<CR>")
 
 nm("G", "Gzz")
 nm("}", "}zz")

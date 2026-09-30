@@ -1,4 +1,7 @@
-nm("<C-b>", ":Neotree toggle last<CR>")
+-- nm("<C-b>", ":Neotree toggle last<CR>")
+nm("<leader>-", "<cmd>Yazi<CR>")
+nm("<leader>cw", "<cmd>Yazi cwd<CR>")
+nm("<C-b>", "<cmd>Yazi toggle<CR>")
 nm("<space>l", ":BufferLinePick<CR>")
 nm("<leader>q", ":bp<bar>sp<bar>bn<bar>bd<CR>")
 nm("<leader>w", ":BufferLineCloseOthers<CR>:bp<bar>sp<bar>bn<bar>bd<CR>")

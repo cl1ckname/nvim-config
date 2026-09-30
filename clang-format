@@ -1,0 +1,10 @@
+# Стиль C/C++ по умолчанию (если в проекте нет своего .clang-format)
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: ForIndentation
+# Комментарии (ACSL /*@ ... @*/) сдвигаются целиком вместе с кодом,
+# но их содержимое не переформатируется
+ReflowComments: IndentOnly
+# ACSL-аннотации никогда не переносятся по ColumnLimit
+CommentPragmas: '^@'

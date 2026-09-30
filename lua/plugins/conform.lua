@@ -15,6 +15,20 @@ require("conform").setup({
 		scss = { "prettier" },
 		less = { "prettier" },
 		sql = { "sqlfluff" },
+		c = { "clang-format" },
+		cpp = { "clang-format" },
+	},
+	formatters = {
+		-- Свой .clang-format проекта в приоритете, иначе стиль из конфига nvim
+		["clang-format"] = {
+			args = function(_, ctx)
+				local style = "file"
+				if not vim.fs.find(".clang-format", { upward = true, path = ctx.dirname })[1] then
+					style = "file:" .. vim.fn.stdpath("config") .. "/clang-format"
+				end
+				return { "--style=" .. style, "-assume-filename", "$FILENAME" }
+			end,
+		},
 	},
 	format_on_save = {
 		timeout_ms = 500,

@@ -2,9 +2,9 @@
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 capabilities.textDocument.completion.completionItem.snippetSupport = true
 
-local function pick(name)
+local function pick(name, opts)
 	return function()
-		require("telescope.builtin")[name]({ jump_to_single_result = false })
+		require("telescope.builtin")[name](vim.tbl_extend("force", { jump_to_single_result = false }, opts or {}))
 	end
 end
 
@@ -13,7 +13,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		local opts = { noremap = true, silent = true, buffer = ev.buf }
 		vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
 		vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
-		vim.keymap.set("n", "gd", pick("lsp_definitions"), opts)
+		vim.keymap.set("n", "gd", pick("lsp_definitions", { file_ignore_patterns = {} }), opts)
 		vim.keymap.set("n", "ga", vim.lsp.buf.code_action, opts)
 		vim.keymap.set("n", "gi", pick("lsp_implementations"), opts)
 		vim.keymap.set("n", "gr", pick("lsp_references"), opts)
@@ -243,6 +243,9 @@ vim.lsp.config("clangd", {
 		".git",
 	},
 	on_init = function(client)
+		if not client.root_dir then
+			return
+		end
 		for _, marker in ipairs({ "sdkconfig", "idf_component.yml", "platformio.ini" }) do
 			if vim.uv.fs_stat(client.root_dir .. "/" .. marker) then
 				client.stop()
